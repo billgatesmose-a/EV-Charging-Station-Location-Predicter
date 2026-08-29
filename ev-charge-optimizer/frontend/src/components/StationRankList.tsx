@@ -135,19 +135,19 @@ export default function StationRankList({
 }: StationRankListProps) {
   return (
     <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-1 pt-3 px-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Navigation className="h-4 w-4 text-blue-400" />
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <Navigation className="h-3.5 w-3.5 text-blue-400" />
             Nearby Stations
           </CardTitle>
-          <Badge variant="secondary" className="text-xs tabular-nums">
+          <Badge variant="secondary" className="text-[10px] tabular-nums h-5 px-1.5">
             {stations.length} reachable
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <ScrollArea className="h-[340px] px-4 pb-4">
+        <ScrollArea className="max-h-[420px] px-3 pb-3">
           {stations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <MapPin className="mb-2 h-8 w-8 text-muted-foreground/30" />

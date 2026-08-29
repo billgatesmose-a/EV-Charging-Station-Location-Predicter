@@ -51,15 +51,15 @@ function SliderRow({
   color = "text-blue-400",
 }: SliderRowProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className={color}>{icon}</span>
-          <span className="text-sm font-medium text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             {label}
           </span>
         </div>
-        <Badge variant="secondary" className="font-mono text-xs tabular-nums">
+        <Badge variant="secondary" className="font-mono text-[10px] tabular-nums h-5 px-1.5">
           {value.toFixed(step < 1 ? 1 : 0)} {unit}
         </Badge>
       </div>
@@ -68,7 +68,7 @@ function SliderRow({
         min={min}
         max={max}
         step={step}
-        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : v)}
+        onValueChange={([v]) => onChange(v)}
         className="cursor-pointer"
       />
     </div>
@@ -88,13 +88,13 @@ export default function TelemetryControls({
 
   return (
     <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Zap className="h-4 w-4 text-yellow-400" />
+      <CardHeader className="pb-1 pt-3 px-3">
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <Zap className="h-3.5 w-3.5 text-yellow-400" />
           Vehicle Telemetry
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-2.5 px-3 pb-3">
         <SliderRow
           icon={<Gauge className="h-4 w-4" />}
           label="Battery SOC"
