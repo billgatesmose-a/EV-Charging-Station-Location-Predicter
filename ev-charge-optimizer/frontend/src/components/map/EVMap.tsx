@@ -159,10 +159,10 @@ function StationMarkerContent({ power }: { power: number }) {
 
 function StationPopupContent({
   station,
-  onNavigate,
+  vehiclePosition,
 }: {
   station: StationRecommendation;
-  onNavigate: () => void;
+  vehiclePosition: [number, number];
 }) {
   return (
     <div className="w-56 space-y-2">
@@ -204,7 +204,12 @@ function StationPopupContent({
       <Button
         size="sm"
         className="w-full bg-blue-600 hover:bg-blue-700 text-xs"
-        onClick={onNavigate}
+        onClick={() => {
+          const origin = `${vehiclePosition[1]},${vehiclePosition[0]}`; // lat,lng
+          const destination = `${station.latitude},${station.longitude}`;
+          const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+          window.open(url, "_blank");
+        }}
       >
         <Navigation className="mr-1 h-3 w-3" />
         Route Here
@@ -275,10 +280,7 @@ export default function EVMap({
           <MarkerPopup closeButton>
             <StationPopupContent
               station={station}
-              onNavigate={() => {
-                const url = `https://www.google.com/maps/dir/?api=1&destination=${station.latitude},${station.longitude}`;
-                window.open(url, "_blank");
-              }}
+              vehiclePosition={vehiclePosition}
             />
           </MarkerPopup>
         </MapMarker>
