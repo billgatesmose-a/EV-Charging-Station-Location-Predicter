@@ -20,9 +20,9 @@ interface RangeStatsCardProps {
 }
 
 function BatteryGauge({ soc, status }: { soc: number; status: string }) {
-  // SVG arc battery gauge
-  const radius = 60;
-  const strokeWidth = 10;
+  // SVG arc battery gauge — compact version
+  const radius = 50;
+  const strokeWidth = 8;
   const circumference = 2 * Math.PI * radius;
   const fillPercent = Math.max(0, Math.min(100, soc));
   const dashOffset = circumference * (1 - fillPercent / 100);
@@ -38,23 +38,23 @@ function BatteryGauge({ soc, status }: { soc: number; status: string }) {
 
   return (
     <div className="relative mx-auto flex items-center justify-center">
-      <svg width="150" height="150" viewBox="0 0 150 150">
+      <svg width="124" height="124" viewBox="0 0 124 124">
         {/* Background circle */}
         <circle
-          cx="75"
-          cy="75"
+          cx="62"
+          cy="62"
           r={radius}
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
           className="text-muted/30"
           strokeLinecap="round"
-          transform="rotate(-90 75 75)"
+          transform="rotate(-90 62 62)"
         />
         {/* Animated fill circle */}
         <circle
-          cx="75"
-          cy="75"
+          cx="62"
+          cy="62"
           r={radius}
           fill="none"
           stroke={glowColor}
@@ -62,7 +62,7 @@ function BatteryGauge({ soc, status }: { soc: number; status: string }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          transform="rotate(-90 75 75)"
+          transform="rotate(-90 62 62)"
           style={{
             transition: "stroke-dashoffset 0.8s ease-in-out, stroke 0.5s ease",
             filter: `drop-shadow(0 0 6px ${glowColor}40)`,
@@ -72,12 +72,12 @@ function BatteryGauge({ soc, status }: { soc: number; status: string }) {
       {/* Center text */}
       <div className="absolute flex flex-col items-center">
         <span
-          className="text-3xl font-bold tabular-nums"
+          className="text-2xl font-bold tabular-nums"
           style={{ color: glowColor }}
         >
           {soc.toFixed(0)}%
         </span>
-        <span className="text-xs text-muted-foreground">SOC</span>
+        <span className="text-[10px] text-muted-foreground">SOC</span>
       </div>
     </div>
   );
@@ -112,64 +112,64 @@ export default function RangeStatsCard({ prediction, soc }: RangeStatsCardProps)
   const alertStyle = alertStyles[status] || alertStyles.normal;
 
   return (
-    <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+    <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-visible">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           <Fuel className="h-4 w-4 text-emerald-400" />
           Range Analysis
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {/* Battery Gauge */}
         <BatteryGauge soc={soc} status={status} />
 
         {/* Stats Grid */}
         {prediction && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-muted/30 p-3 text-center">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-muted/30 p-2.5 text-center">
               <div className="flex items-center justify-center gap-1 text-muted-foreground">
                 <TrendingDown className="h-3 w-3" />
                 <span className="text-[10px] uppercase tracking-wider">
                   Consumption
                 </span>
               </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+              <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">
                 {(prediction.consumption_kwh_per_km * 1000).toFixed(0)}
               </p>
               <p className="text-[10px] text-muted-foreground">Wh/km</p>
             </div>
-            <div className="rounded-lg bg-muted/30 p-3 text-center">
+            <div className="rounded-lg bg-muted/30 p-2.5 text-center">
               <div className="flex items-center justify-center gap-1 text-muted-foreground">
                 <Battery className="h-3 w-3" />
                 <span className="text-[10px] uppercase tracking-wider">
                   Energy
                 </span>
               </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+              <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">
                 {prediction.battery_energy_kwh.toFixed(1)}
               </p>
               <p className="text-[10px] text-muted-foreground">kWh</p>
             </div>
-            <div className="rounded-lg bg-muted/30 p-3 text-center">
+            <div className="rounded-lg bg-muted/30 p-2.5 text-center">
               <div className="flex items-center justify-center gap-1 text-muted-foreground">
                 <Fuel className="h-3 w-3" />
                 <span className="text-[10px] uppercase tracking-wider">
                   Usable Range
                 </span>
               </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+              <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">
                 {prediction.usable_range_km.toFixed(1)}
               </p>
               <p className="text-[10px] text-muted-foreground">km</p>
             </div>
-            <div className="rounded-lg bg-muted/30 p-3 text-center">
+            <div className="rounded-lg bg-muted/30 p-2.5 text-center">
               <div className="flex items-center justify-center gap-1 text-muted-foreground">
                 <Shield className="h-3 w-3" />
                 <span className="text-[10px] uppercase tracking-wider">
                   Safe Range
                 </span>
               </div>
-              <p className="mt-1 text-lg font-bold tabular-nums text-emerald-400">
+              <p className="mt-0.5 text-base font-bold tabular-nums text-emerald-400">
                 {prediction.safe_range_km.toFixed(1)}
               </p>
               <p className="text-[10px] text-muted-foreground">km</p>
