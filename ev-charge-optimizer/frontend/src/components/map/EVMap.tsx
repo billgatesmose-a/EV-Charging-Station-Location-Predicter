@@ -226,6 +226,7 @@ interface EVMapProps {
   stations: StationRecommendation[];
   selectedStationId?: number | null;
   onStationSelect: (station: StationRecommendation) => void;
+  mapTheme?: "dark" | "light";
 }
 
 export default function EVMap({
@@ -234,12 +235,13 @@ export default function EVMap({
   stations,
   selectedStationId,
   onStationSelect,
+  mapTheme = "dark",
 }: EVMapProps) {
   return (
     <Map
       center={vehiclePosition}
       zoom={12}
-      theme="dark"
+      theme={mapTheme}
       className="h-full w-full rounded-lg"
     >
       <MapControls position="top-right" showZoom showLocate={false} />

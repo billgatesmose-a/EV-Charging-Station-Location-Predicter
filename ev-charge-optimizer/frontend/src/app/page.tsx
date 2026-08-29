@@ -10,6 +10,7 @@ import TelemetryControls, {
 } from "@/components/TelemetryControls";
 import RangeStatsCard from "@/components/RangeStatsCard";
 import StationRankList from "@/components/StationRankList";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   recommendStations,
   simulateStep,
@@ -27,6 +28,10 @@ import {
   Car,
   Cpu,
   MapPin,
+  Sun,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 // Dynamic import for the map (client-only, no SSR)
@@ -67,7 +72,9 @@ export default function DashboardPage() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const simulationRef = useRef<NodeJS.Timeout | null>(null);
+  const { theme, toggleTheme } = useTheme();
 
   // ── Fetch recommendations from backend ──
   const fetchRecommendations = useCallback(
@@ -181,11 +188,29 @@ export default function DashboardPage() {
     [selectedStation]
   );
 
+  // ── Mobile tab state ──
+  const [mobileTab, setMobileTab] = useState<"map" | "controls">("map");
+
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       {/* ═══ Header ═══ */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/50 bg-card/50 px-4 backdrop-blur-sm">
-        <div className="flex items-center gap-3">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/50 bg-card/50 px-3 sm:px-4 backdrop-blur-sm">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Sidebar toggle — desktop only */}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="hidden lg:flex h-8 w-8 p-0"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+          >
+            {sidebarOpen ? (
+              <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
+            )}
+          </Button>
+
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20">
             <Zap className="h-4 w-4 text-emerald-400" />
           </div>
@@ -193,13 +218,13 @@ export default function DashboardPage() {
             <h1 className="text-sm font-bold tracking-tight">
               EV Charge Optimizer
             </h1>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="hidden sm:block text-[10px] text-muted-foreground">
               AI-Powered Range Prediction & Station Finder
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Simulation Controls */}
           <div className="flex items-center gap-1 rounded-lg border border-border/50 bg-muted/30 p-1">
             <Button
@@ -210,11 +235,11 @@ export default function DashboardPage() {
             >
               {isSimulating ? (
                 <>
-                  <Pause className="h-3 w-3" /> Pause
+                  <Pause className="h-3 w-3" /> <span className="hidden sm:inline">Pause</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3 w-3" /> Simulate
+                  <Play className="h-3 w-3" /> <span className="hidden sm:inline">Simulate</span>
                 </>
               )}
             </Button>
@@ -224,14 +249,14 @@ export default function DashboardPage() {
               className="h-7 gap-1 text-xs"
               onClick={resetSimulation}
             >
-              <RotateCcw className="h-3 w-3" /> Reset
+              <RotateCcw className="h-3 w-3" /> <span className="hidden sm:inline">Reset</span>
             </Button>
           </div>
 
-          <Separator orientation="vertical" className="h-6" />
+          <Separator orientation="vertical" className="h-6 hidden sm:block" />
 
-          {/* Status Badges */}
-          <div className="hidden items-center gap-2 sm:flex">
+          {/* Status Badges — large screens only */}
+          <div className="hidden xl:flex items-center gap-2">
             <Badge
               variant="outline"
               className="gap-1 text-[10px] border-emerald-500/30 text-emerald-400"
@@ -250,13 +275,64 @@ export default function DashboardPage() {
               {isLoading ? "Computing..." : "Ready"}
             </Badge>
           </div>
+
+          <Separator orientation="vertical" className="h-6 hidden sm:block" />
+
+          {/* Theme Toggle */}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 w-8 p-0"
+            onClick={toggleTheme}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4 text-yellow-400" />
+            ) : (
+              <Moon className="h-4 w-4 text-blue-500" />
+            )}
+          </Button>
         </div>
       </header>
 
+      {/* ═══ Mobile Tab Bar ═══ */}
+      <div className="flex lg:hidden shrink-0 border-b border-border/50 bg-card/30">
+        <button
+          className={`flex-1 py-2 text-xs font-medium transition-colors ${
+            mobileTab === "map"
+              ? "border-b-2 border-emerald-500 text-emerald-400"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+          onClick={() => setMobileTab("map")}
+        >
+          <MapPin className="inline h-3.5 w-3.5 mr-1" />
+          Map
+        </button>
+        <button
+          className={`flex-1 py-2 text-xs font-medium transition-colors ${
+            mobileTab === "controls"
+              ? "border-b-2 border-emerald-500 text-emerald-400"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+          onClick={() => setMobileTab("controls")}
+        >
+          <Activity className="inline h-3.5 w-3.5 mr-1" />
+          Controls & Stations
+        </button>
+      </div>
+
       {/* ═══ Main Content ═══ */}
       <div className="flex flex-1 overflow-hidden">
-        {/* ── Left Sidebar ── */}
-        <aside className="flex w-[380px] shrink-0 flex-col gap-3 overflow-y-auto border-r border-border/50 bg-card/30 p-3">
+        {/* ── Left Sidebar (desktop) / Tab content (mobile) ── */}
+        <aside
+          className={`
+            ${sidebarOpen ? "lg:w-[380px]" : "lg:w-0 lg:overflow-hidden lg:p-0 lg:border-0"}
+            ${mobileTab === "controls" ? "flex" : "hidden lg:flex"}
+            w-full shrink-0 flex-col gap-3 overflow-y-auto
+            border-r border-border/50 bg-card/30 p-3
+            transition-all duration-300
+          `}
+        >
           {/* Error banner */}
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
@@ -286,17 +362,23 @@ export default function DashboardPage() {
         </aside>
 
         {/* ── Map Panel ── */}
-        <main className="relative flex-1">
+        <main
+          className={`
+            ${mobileTab === "map" ? "flex" : "hidden lg:flex"}
+            relative flex-1 min-w-0
+          `}
+        >
           <EVMap
             vehiclePosition={position}
             safeRangeKm={prediction?.safe_range_km ?? 0}
             stations={stations}
             selectedStationId={selectedStation}
             onStationSelect={handleStationSelect}
+            mapTheme={theme}
           />
 
           {/* Map Overlay Stats */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-2">
+          <div className="absolute bottom-4 left-4 flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
               className="bg-background/80 backdrop-blur-sm text-xs gap-1"
