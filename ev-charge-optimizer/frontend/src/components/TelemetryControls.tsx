@@ -1,0 +1,167 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { Slider } from "@/components/ui/slider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Gauge,
+  Thermometer,
+  Wind,
+  Mountain,
+  Weight,
+  Zap,
+} from "lucide-react";
+
+export interface TelemetryValues {
+  soc_percent: number;
+  speed_kmh: number;
+  road_gradient_percent: number;
+  ambient_temp_c: number;
+  hvac_power_kw: number;
+  payload_kg: number;
+}
+
+interface TelemetryControlsProps {
+  values: TelemetryValues;
+  onChange: (values: TelemetryValues) => void;
+}
+
+interface SliderRowProps {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (val: number) => void;
+  color?: string;
+}
+
+function SliderRow({
+  icon,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+  color = "text-blue-400",
+}: SliderRowProps) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className={color}>{icon}</span>
+          <span className="text-sm font-medium text-muted-foreground">
+            {label}
+          </span>
+        </div>
+        <Badge variant="secondary" className="font-mono text-xs tabular-nums">
+          {value.toFixed(step < 1 ? 1 : 0)} {unit}
+        </Badge>
+      </div>
+      <Slider
+        value={[value]}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : v)}
+        className="cursor-pointer"
+      />
+    </div>
+  );
+}
+
+export default function TelemetryControls({
+  values,
+  onChange,
+}: TelemetryControlsProps) {
+  const update = useCallback(
+    (key: keyof TelemetryValues, val: number) => {
+      onChange({ ...values, [key]: val });
+    },
+    [values, onChange]
+  );
+
+  return (
+    <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Zap className="h-4 w-4 text-yellow-400" />
+          Vehicle Telemetry
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <SliderRow
+          icon={<Gauge className="h-4 w-4" />}
+          label="Battery SOC"
+          value={values.soc_percent}
+          min={0}
+          max={100}
+          step={1}
+          unit="%"
+          onChange={(v) => update("soc_percent", v)}
+          color="text-green-400"
+        />
+        <SliderRow
+          icon={<Wind className="h-4 w-4" />}
+          label="Speed"
+          value={values.speed_kmh}
+          min={0}
+          max={180}
+          step={1}
+          unit="km/h"
+          onChange={(v) => update("speed_kmh", v)}
+          color="text-blue-400"
+        />
+        <SliderRow
+          icon={<Mountain className="h-4 w-4" />}
+          label="Road Gradient"
+          value={values.road_gradient_percent}
+          min={-10}
+          max={10}
+          step={0.5}
+          unit="%"
+          onChange={(v) => update("road_gradient_percent", v)}
+          color="text-orange-400"
+        />
+        <SliderRow
+          icon={<Thermometer className="h-4 w-4" />}
+          label="Ambient Temp"
+          value={values.ambient_temp_c}
+          min={-10}
+          max={50}
+          step={1}
+          unit="°C"
+          onChange={(v) => update("ambient_temp_c", v)}
+          color="text-red-400"
+        />
+        <SliderRow
+          icon={<Zap className="h-4 w-4" />}
+          label="HVAC Power"
+          value={values.hvac_power_kw}
+          min={0}
+          max={5}
+          step={0.1}
+          unit="kW"
+          onChange={(v) => update("hvac_power_kw", v)}
+          color="text-cyan-400"
+        />
+        <SliderRow
+          icon={<Weight className="h-4 w-4" />}
+          label="Payload"
+          value={values.payload_kg}
+          min={0}
+          max={500}
+          step={10}
+          unit="kg"
+          onChange={(v) => update("payload_kg", v)}
+          color="text-purple-400"
+        />
+      </CardContent>
+    </Card>
+  );
+}
