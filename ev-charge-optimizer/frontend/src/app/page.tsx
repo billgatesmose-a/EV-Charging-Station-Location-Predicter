@@ -326,7 +326,7 @@ export default function DashboardPage() {
           className={`
             ${sidebarOpen ? "lg:w-[360px]" : "lg:w-0 lg:overflow-hidden lg:p-0 lg:border-0"}
             ${mobileTab === "controls" ? "flex" : "hidden lg:flex"}
-            w-full shrink-0 flex-col gap-2.5 overflow-y-auto
+            w-full shrink-0 flex-col gap-2.5 overflow-y-auto custom-scrollbar
             border-r border-border/50 bg-card/40 p-3
             transition-all duration-300
           `}

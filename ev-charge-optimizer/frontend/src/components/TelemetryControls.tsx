@@ -93,80 +93,102 @@ export default function TelemetryControls({
   );
 
   return (
-    <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
-      <CardHeader className="pb-1 pt-3 px-3">
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <Zap className="h-3.5 w-3.5 text-yellow-400" />
-          Vehicle Telemetry
-        </CardTitle>
+    <Card className="border-border/50 bg-card/80 backdrop-blur-sm shadow-sm">
+      <CardHeader className="pb-2 pt-3 px-3.5 border-b border-border/30">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <Zap className="h-3.5 w-3.5 text-yellow-400 fill-yellow-400" />
+            Vehicle Telemetry
+          </CardTitle>
+          <Badge
+            variant="outline"
+            className="text-[10px] bg-emerald-500/10 text-emerald-400 border-emerald-500/30 px-2 py-0.5 font-medium"
+          >
+            Scroll for 6 Inputs ↓
+          </Badge>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-2.5 px-3 pb-3">
-        <SliderRow
-          icon={<Gauge className="h-4 w-4" />}
-          label="Battery SOC"
-          value={values.soc_percent}
-          min={0}
-          max={100}
-          step={1}
-          unit="%"
-          onChange={(v) => update("soc_percent", v)}
-          color="text-green-400"
-        />
-        <SliderRow
-          icon={<Wind className="h-4 w-4" />}
-          label="Speed"
-          value={values.speed_kmh}
-          min={0}
-          max={180}
-          step={1}
-          unit="km/h"
-          onChange={(v) => update("speed_kmh", v)}
-          color="text-blue-400"
-        />
-        <SliderRow
-          icon={<Mountain className="h-4 w-4" />}
-          label="Road Gradient"
-          value={values.road_gradient_percent}
-          min={-10}
-          max={10}
-          step={0.5}
-          unit="%"
-          onChange={(v) => update("road_gradient_percent", v)}
-          color="text-orange-400"
-        />
-        <SliderRow
-          icon={<Thermometer className="h-4 w-4" />}
-          label="Ambient Temp"
-          value={values.ambient_temp_c}
-          min={-10}
-          max={50}
-          step={1}
-          unit="°C"
-          onChange={(v) => update("ambient_temp_c", v)}
-          color="text-red-400"
-        />
-        <SliderRow
-          icon={<Zap className="h-4 w-4" />}
-          label="HVAC Power"
-          value={values.hvac_power_kw}
-          min={0}
-          max={5}
-          step={0.1}
-          unit="kW"
-          onChange={(v) => update("hvac_power_kw", v)}
-          color="text-cyan-400"
-        />
-        <SliderRow
-          icon={<Weight className="h-4 w-4" />}
-          label="Payload"
-          value={values.payload_kg}
-          min={0}
-          max={500}
-          step={10}
-          unit="kg"
-          onChange={(v) => update("payload_kg", v)}
-          color="text-purple-400"
-        />
+      <CardContent className="p-0">
+        {/* Scrollable container with visible custom scrollbar */}
+        <div className="h-[210px] overflow-y-auto custom-scrollbar p-3.5 space-y-3.5 pr-2.5">
+          {/* 1. Battery SOC */}
+          <SliderRow
+            icon={<Gauge className="h-3.5 w-3.5" />}
+            label="Battery SOC"
+            value={values.soc_percent}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            onChange={(v) => update("soc_percent", v)}
+            color="text-green-400"
+          />
+
+          {/* 2. Speed */}
+          <SliderRow
+            icon={<Wind className="h-3.5 w-3.5" />}
+            label="Speed"
+            value={values.speed_kmh}
+            min={0}
+            max={180}
+            step={1}
+            unit="km/h"
+            onChange={(v) => update("speed_kmh", v)}
+            color="text-blue-400"
+          />
+
+          {/* 3. Road Gradient */}
+          <SliderRow
+            icon={<Mountain className="h-3.5 w-3.5" />}
+            label="Road Gradient"
+            value={values.road_gradient_percent}
+            min={-10}
+            max={10}
+            step={0.5}
+            unit="%"
+            onChange={(v) => update("road_gradient_percent", v)}
+            color="text-orange-400"
+          />
+
+          {/* 4. Ambient Temp */}
+          <SliderRow
+            icon={<Thermometer className="h-3.5 w-3.5" />}
+            label="Ambient Temp"
+            value={values.ambient_temp_c}
+            min={-10}
+            max={50}
+            step={1}
+            unit="°C"
+            onChange={(v) => update("ambient_temp_c", v)}
+            color="text-red-400"
+          />
+
+          {/* 5. HVAC Power */}
+          <SliderRow
+            icon={<Zap className="h-3.5 w-3.5" />}
+            label="HVAC Power"
+            value={values.hvac_power_kw}
+            min={0}
+            max={5}
+            step={0.1}
+            unit="kW"
+            onChange={(v) => update("hvac_power_kw", v)}
+            color="text-cyan-400"
+          />
+
+          {/* 6. Payload */}
+          <SliderRow
+            icon={<Weight className="h-3.5 w-3.5" />}
+            label="Payload"
+            value={values.payload_kg}
+            min={0}
+            max={500}
+            step={10}
+            unit="kg"
+            onChange={(v) => update("payload_kg", v)}
+            color="text-purple-400"
+          />
+        </div>
       </CardContent>
     </Card>
   );
