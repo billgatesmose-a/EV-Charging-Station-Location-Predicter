@@ -68,7 +68,13 @@ function SliderRow({
         min={min}
         max={max}
         step={step}
-        onValueChange={([v]) => onChange(v)}
+        onValueChange={(val) => {
+          if (Array.isArray(val)) {
+            onChange(val[0]);
+          } else if (typeof val === "number") {
+            onChange(val);
+          }
+        }}
         className="cursor-pointer"
       />
     </div>

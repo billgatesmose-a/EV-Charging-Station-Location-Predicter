@@ -9,7 +9,7 @@ import TelemetryControls, {
   type TelemetryValues,
 } from "@/components/TelemetryControls";
 import RangeStatsCard from "@/components/RangeStatsCard";
-import StationRankList from "@/components/StationRankList";
+import StationBottomBar from "@/components/StationBottomBar";
 import { useTheme } from "@/components/ThemeProvider";
 import {
   recommendStations,
@@ -192,7 +192,7 @@ export default function DashboardPage() {
   const [mobileTab, setMobileTab] = useState<"map" | "controls">("map");
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
       {/* ═══ Header ═══ */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/50 bg-card/50 px-3 sm:px-4 backdrop-blur-sm">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -215,7 +215,7 @@ export default function DashboardPage() {
             <Zap className="h-4 w-4 text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-sm font-bold tracking-tight">
+            <h1 className="text-sm font-bold tracking-tight leading-tight">
               EV Charge Optimizer
             </h1>
             <p className="hidden sm:block text-[10px] text-muted-foreground">
@@ -224,7 +224,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-2">
           {/* Simulation Controls */}
           <div className="flex items-center gap-1 rounded-lg border border-border/50 bg-muted/30 p-1">
             <Button
@@ -235,11 +235,11 @@ export default function DashboardPage() {
             >
               {isSimulating ? (
                 <>
-                  <Pause className="h-3 w-3" /> <span className="hidden sm:inline">Pause</span>
+                  <Pause className="h-3 w-3" /> Pause
                 </>
               ) : (
                 <>
-                  <Play className="h-3 w-3" /> <span className="hidden sm:inline">Simulate</span>
+                  <Play className="h-3 w-3" /> Simulate
                 </>
               )}
             </Button>
@@ -249,14 +249,14 @@ export default function DashboardPage() {
               className="h-7 gap-1 text-xs"
               onClick={resetSimulation}
             >
-              <RotateCcw className="h-3 w-3" /> <span className="hidden sm:inline">Reset</span>
+              <RotateCcw className="h-3 w-3" /> Reset
             </Button>
           </div>
 
-          <Separator orientation="vertical" className="h-6 hidden sm:block" />
+          <Separator orientation="vertical" className="h-6" />
 
-          {/* Status Badges — large screens only */}
-          <div className="hidden xl:flex items-center gap-2">
+          {/* Status Badges */}
+          <div className="hidden sm:flex items-center gap-2">
             <Badge
               variant="outline"
               className="gap-1 text-[10px] border-emerald-500/30 text-emerald-400"
@@ -275,8 +275,6 @@ export default function DashboardPage() {
               {isLoading ? "Computing..." : "Ready"}
             </Badge>
           </div>
-
-          <Separator orientation="vertical" className="h-6 hidden sm:block" />
 
           {/* Theme Toggle */}
           <Button
@@ -306,7 +304,7 @@ export default function DashboardPage() {
           onClick={() => setMobileTab("map")}
         >
           <MapPin className="inline h-3.5 w-3.5 mr-1" />
-          Map
+          Map & Stations
         </button>
         <button
           className={`flex-1 py-2 text-xs font-medium transition-colors ${
@@ -317,47 +315,40 @@ export default function DashboardPage() {
           onClick={() => setMobileTab("controls")}
         >
           <Activity className="inline h-3.5 w-3.5 mr-1" />
-          Controls & Stations
+          Telemetry & Range
         </button>
       </div>
 
-      {/* ═══ Main Content ═══ */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* ── Left Sidebar (desktop) / Tab content (mobile) ── */}
+      {/* ═══ Main Body (Sidebar + Map) ═══ */}
+      <div className="flex flex-1 overflow-hidden min-h-0">
+        {/* ── Left Sidebar: Telemetry & Range Analysis ── */}
         <aside
           className={`
-            ${sidebarOpen ? "lg:w-[380px]" : "lg:w-0 lg:overflow-hidden lg:p-0 lg:border-0"}
+            ${sidebarOpen ? "lg:w-[360px]" : "lg:w-0 lg:overflow-hidden lg:p-0 lg:border-0"}
             ${mobileTab === "controls" ? "flex" : "hidden lg:flex"}
-            w-full shrink-0 flex-col gap-2 overflow-y-auto
-            border-r border-border/50 bg-card/30 p-3
+            w-full shrink-0 flex-col gap-2.5 overflow-y-auto
+            border-r border-border/50 bg-card/40 p-3
             transition-all duration-300
           `}
         >
           {/* Error banner */}
           {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400">
               <p className="font-semibold">Connection Error</p>
               <p className="mt-1 text-red-400/70">{error}</p>
-              <p className="mt-1 text-red-400/50">
-                Ensure the backend is running: <code>python run.py</code>
-              </p>
             </div>
           )}
 
+          {/* Vehicle Telemetry Box */}
           <TelemetryControls
             values={telemetry}
             onChange={handleTelemetryChange}
           />
 
+          {/* Range Analysis Box */}
           <RangeStatsCard
             prediction={prediction}
             soc={telemetry.soc_percent}
-          />
-
-          <StationRankList
-            stations={stations}
-            onStationSelect={handleStationSelect}
-            selectedStationId={selectedStation}
           />
         </aside>
 
@@ -365,7 +356,7 @@ export default function DashboardPage() {
         <main
           className={`
             ${mobileTab === "map" ? "flex" : "hidden lg:flex"}
-            relative flex-1 min-w-0
+            relative flex-1 min-w-0 flex-col
           `}
         >
           <EVMap
@@ -377,34 +368,41 @@ export default function DashboardPage() {
             mapTheme={theme}
           />
 
-          {/* Map Overlay Stats */}
-          <div className="absolute bottom-4 left-4 flex flex-wrap items-center gap-2">
+          {/* Map Floating Telemetry HUD */}
+          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-none">
             <Badge
               variant="outline"
-              className="bg-background/80 backdrop-blur-sm text-xs gap-1"
+              className="bg-background/90 backdrop-blur-md text-xs gap-1 border-border/60 shadow-sm pointer-events-auto"
             >
-              <Car className="h-3 w-3" />
+              <Car className="h-3 w-3 text-blue-400" />
               {telemetry.speed_kmh.toFixed(0)} km/h
             </Badge>
             <Badge
               variant="outline"
-              className="bg-background/80 backdrop-blur-sm text-xs gap-1"
+              className="bg-background/90 backdrop-blur-md text-xs gap-1 border-border/60 shadow-sm pointer-events-auto"
             >
-              <MapPin className="h-3 w-3" />
+              <MapPin className="h-3 w-3 text-red-400" />
               {position[1].toFixed(4)}°N, {position[0].toFixed(4)}°E
             </Badge>
             {prediction && (
               <Badge
                 variant="outline"
-                className="bg-emerald-500/10 border-emerald-500/30 text-emerald-400 backdrop-blur-sm text-xs gap-1"
+                className="bg-emerald-500/15 border-emerald-500/40 text-emerald-400 backdrop-blur-md text-xs gap-1 shadow-sm pointer-events-auto"
               >
-                <Zap className="h-3 w-3" />
-                {prediction.safe_range_km.toFixed(1)} km range
+                <Zap className="h-3 w-3 fill-current" />
+                {prediction.safe_range_km.toFixed(1)} km Safe Radius
               </Badge>
             )}
           </div>
         </main>
       </div>
+
+      {/* ═══ Bottom Row: Available Stations (1 Row Span) ═══ */}
+      <StationBottomBar
+        stations={stations}
+        onStationSelect={handleStationSelect}
+        selectedStationId={selectedStation}
+      />
     </div>
   );
 }

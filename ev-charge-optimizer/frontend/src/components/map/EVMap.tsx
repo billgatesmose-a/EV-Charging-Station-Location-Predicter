@@ -132,7 +132,31 @@ function VehicleMarkerContent() {
 
 // ═══════════════════════════════ Station Marker Content ═══════════════════
 
-function StationMarkerContent({ power }: { power: number }) {
+function MapRecenter({
+  selectedStation,
+}: {
+  selectedStation?: StationRecommendation | null;
+}) {
+  const { map, isLoaded } = useMap();
+  useEffect(() => {
+    if (!isLoaded || !map || !selectedStation) return;
+    map.flyTo({
+      center: [selectedStation.longitude, selectedStation.latitude],
+      zoom: 13.5,
+      essential: true,
+      duration: 1000,
+    });
+  }, [selectedStation, isLoaded, map]);
+  return null;
+}
+
+function StationMarkerContent({
+  power,
+  isSelected,
+}: {
+  power: number;
+  isSelected?: boolean;
+}) {
   const color =
     power >= 100
       ? "bg-emerald-500 shadow-emerald-500/40 border-emerald-300"
@@ -142,8 +166,13 @@ function StationMarkerContent({ power }: { power: number }) {
 
   return (
     <div className="relative flex flex-col items-center">
+      {isSelected && (
+        <div className="absolute -inset-2.5 rounded-full border-2 border-emerald-400 animate-ping opacity-75 pointer-events-none" />
+      )}
       <div
-        className={`flex h-7 w-7 items-center justify-center rounded-full border-2 shadow-lg ${color}`}
+        className={`flex h-7 w-7 items-center justify-center rounded-full border-2 shadow-lg ${color} ${
+          isSelected ? "scale-125 ring-2 ring-white ring-offset-1" : ""
+        } transition-transform duration-200`}
       >
         <Zap className="h-3.5 w-3.5 text-white" />
       </div>
@@ -167,7 +196,7 @@ function StationPopupContent({
   return (
     <div className="w-56 space-y-2">
       <div>
-        <h3 className="font-semibold text-sm leading-tight">{station.name}</h3>
+        <h3 className="font-semibold text-sm leading-tight text-foreground">{station.name}</h3>
         <div className="mt-1 flex items-center gap-1.5">
           <Badge
             variant="outline"
@@ -196,14 +225,14 @@ function StationPopupContent({
           ₹{station.cost_per_kwh}/kWh
         </div>
         <div className="flex items-center gap-1">
-          <Star className="h-3 w-3 text-yellow-400" />
+          <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
           {station.rating}
         </div>
       </div>
 
       <Button
         size="sm"
-        className="w-full bg-blue-600 hover:bg-blue-700 text-xs"
+        className="w-full bg-blue-600 hover:bg-blue-700 text-xs text-white"
         onClick={() => {
           const origin = `${vehiclePosition[1]},${vehiclePosition[0]}`; // lat,lng
           const destination = `${station.latitude},${station.longitude}`;
@@ -237,14 +266,20 @@ export default function EVMap({
   onStationSelect,
   mapTheme = "dark",
 }: EVMapProps) {
+  const selectedStation = useMemo(
+    () => stations.find((s) => s.id === selectedStationId) || null,
+    [stations, selectedStationId]
+  );
+
   return (
     <Map
       center={vehiclePosition}
       zoom={12}
       theme={mapTheme}
-      className="h-full w-full rounded-lg"
+      className="h-full w-full rounded-none"
     >
       <MapControls position="top-right" showZoom showLocate={false} />
+      <MapRecenter selectedStation={selectedStation} />
 
       {/* Range geofence circle */}
       {safeRangeKm > 0 && (
@@ -261,32 +296,38 @@ export default function EVMap({
           <VehicleMarkerContent />
         </MarkerContent>
         <MarkerLabel>
-          <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-semibold text-blue-300 backdrop-blur-sm">
+          <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-semibold text-blue-300 backdrop-blur-sm shadow-sm border border-blue-400/20">
             Your Vehicle
           </span>
         </MarkerLabel>
       </MapMarker>
 
       {/* Station markers */}
-      {stations.map((station) => (
-        <MapMarker
-          key={station.id}
-          longitude={station.longitude}
-          latitude={station.latitude}
-          anchor="bottom"
-          onClick={() => onStationSelect(station)}
-        >
-          <MarkerContent>
-            <StationMarkerContent power={station.charger_power_kw} />
-          </MarkerContent>
-          <MarkerPopup closeButton>
-            <StationPopupContent
-              station={station}
-              vehiclePosition={vehiclePosition}
-            />
-          </MarkerPopup>
-        </MapMarker>
-      ))}
+      {stations.map((station) => {
+        const isSelected = selectedStationId === station.id;
+        return (
+          <MapMarker
+            key={station.id}
+            longitude={station.longitude}
+            latitude={station.latitude}
+            anchor="bottom"
+            onClick={() => onStationSelect(station)}
+          >
+            <MarkerContent>
+              <StationMarkerContent
+                power={station.charger_power_kw}
+                isSelected={isSelected}
+              />
+            </MarkerContent>
+            <MarkerPopup closeButton>
+              <StationPopupContent
+                station={station}
+                vehiclePosition={vehiclePosition}
+              />
+            </MarkerPopup>
+          </MapMarker>
+        );
+      })}
     </Map>
   );
 }
